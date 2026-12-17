@@ -1,0 +1,23 @@
+id: uptime-kuma
+name: Uptime Kuma
+version: "1.23.16"
+category: analytics
+summary_de: Schlankes Self-Hosted-Monitoring mit HTTP-/TCP-/DNS-Checks, Status-Seiten und Benachrichtigungen.
+summary_en: Lightweight self-hosted uptime monitor with HTTP/TCP/DNS checks, status pages, and alerting.
+homepage: https://uptime.kuma.pet
+docs_url: https://github.com/louislam/uptime-kuma/wiki
+min_memory_mb: 256
+default_memory_mb: 512
+default_cpu_limit: 0.5
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: container
+  image: louislam/uptime-kuma:1.23.16
+  container_port: 3001
+  volumes:
+    - type: volume
+      source: kuma_data
+      target: /app/data
+  env:
+    TZ: Europe/Berlin

@@ -1,0 +1,61 @@
+id: bookstack
+name: BookStack
+version: "25.02"
+category: productivity
+summary_de: Schlankes, Laravel-basiertes Wiki & Wissensdatenbank-System mit Büchern, Kapiteln und Seiten.
+summary_en: Clean Laravel-based wiki and documentation platform organized into shelves, books, chapters, and pages.
+homepage: https://www.bookstackapp.com
+docs_url: https://www.bookstackapp.com/docs/
+min_memory_mb: 512
+default_memory_mb: 512
+default_cpu_limit: 1.0
+recommended_mode: docker
+native:
+  implemented: false
+  required_modules: [classic_web, runtimes_php, databases]
+  caddy_preset: symfony_laravel
+  database_engine: mariadb
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 80
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: DB_ROOT_PASSWORD
+      encoding: alnum
+      length: 32
+    - key: APP_KEY
+      encoding: laravel_base64
+      length: 32
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: mariadb:11.4.5
+        restart: unless-stopped
+        environment:
+          MARIADB_DATABASE: bookstack
+          MARIADB_USER: bookstack
+          MARIADB_PASSWORD: "${DB_PASSWORD}"
+          MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/mysql
+      web-{{.Name}}:
+        image: lscr.io/linuxserver/bookstack:25.02
+        restart: unless-stopped
+        ports:
+          - "80"
+        environment:
+          PUID: "1000"
+          PGID: "1000"
+          TZ: "Europe/Berlin"
+          APP_URL: "{{.SiteURL}}"
+          APP_KEY: "${APP_KEY}"
+          DB_HOST: "db-{{.Name}}"
+          DB_PORT: "3306"
+          DB_DATABASE: bookstack
+          DB_USERNAME: bookstack
+          DB_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - config_data:/config

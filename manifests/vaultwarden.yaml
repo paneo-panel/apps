@@ -1,0 +1,33 @@
+id: vaultwarden
+name: Vaultwarden
+version: "1.33.2"
+category: security
+summary_de: Ressourcensparender Bitwarden-kompatibler Passwort-Manager in Rust mit generiertem Admin-Token.
+summary_en: Lightweight Rust Bitwarden-compatible password manager with auto-generated admin token.
+homepage: https://github.com/dani-garcia/vaultwarden
+docs_url: https://github.com/dani-garcia/vaultwarden/wiki
+min_memory_mb: 128
+default_memory_mb: 256
+default_cpu_limit: 0.5
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: container
+  image: vaultwarden/server:1.33.2
+  container_port: 80
+  volumes:
+    - type: volume
+      source: vw_data
+      target: /data
+  secrets:
+    - key: ADMIN_TOKEN
+      encoding: base64
+      length: 36
+      expose_once: true
+      label_de: Vaultwarden Admin-Token (/admin)
+      label_en: Vaultwarden Admin Token (/admin)
+  env:
+    DOMAIN: "{{.SiteURL}}"
+    SIGNUPS_ALLOWED: "false"
+    INVITATIONS_ALLOWED: "true"
+    ADMIN_TOKEN: "${ADMIN_TOKEN}"

@@ -1,0 +1,43 @@
+id: shopware6
+name: Shopware 6
+version: "6.6.10.0"
+category: ecommerce
+summary_de: Moderne E-Commerce-Plattform (Symfony/PHP) vorkonfiguriert mit Shopware-6-Stack – empfohlen ab 1 GB RAM.
+summary_en: Modern Symfony/PHP e-commerce platform preconfigured as a Shopware 6 stack – 1 GB RAM or more recommended.
+homepage: https://www.shopware.com
+docs_url: https://developer.shopware.com
+min_memory_mb: 1024
+default_memory_mb: 1536
+default_cpu_limit: 2.0
+recommended_mode: docker
+native:
+  implemented: false
+  required_modules: [classic_web, runtimes_php, databases]
+  caddy_preset: shopware6
+  database_engine: mariadb
+  php_ini:
+    memory_limit: 512M
+    max_execution_time: "120"
+  cron_jobs:
+    - "bin/console scheduled-task:run --time-limit=55"
+  workers:
+    - "bin/console messenger:consume async low_priority --time-limit=60"
+docker:
+  required_modules: [docker]
+  mode: container
+  image: dockware/play:6.6.10.0
+  container_port: 80
+  update_note_de: Vor Shopware-Minor-Updates empfiehlt sich ein Backup oder Test im 1-Klick-Staging.
+  update_note_en: Before Shopware minor updates, take a backup or test via 1-Click Staging first.
+  volumes:
+    - type: volume
+      source: sw_html
+      target: /var/www/html
+    - type: volume
+      source: sw_db
+      target: /var/lib/mysql
+  env:
+    SHOP_DOMAIN: "{{.Domain}}"
+    APP_URL: "{{.SiteURL}}"
+    PHP_VERSION: "8.3"
+    XDEBUG_ENABLED: "0"

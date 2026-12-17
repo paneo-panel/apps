@@ -1,0 +1,50 @@
+id: ghost
+name: Ghost
+version: "5.114"
+category: cms
+summary_de: Schnelle Publishing- & Newsletter-Plattform auf Node.js-Basis mit MySQL 8.4 für Blogs und Medien.
+summary_en: Modern Node.js publishing, membership, and newsletter platform backed by MySQL 8.4.
+homepage: https://ghost.org
+docs_url: https://ghost.org/docs/
+min_memory_mb: 512
+default_memory_mb: 768
+default_cpu_limit: 1.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 2368
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: DB_ROOT_PASSWORD
+      encoding: alnum
+      length: 32
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: mysql:8.4
+        restart: unless-stopped
+        environment:
+          MYSQL_DATABASE: ghost
+          MYSQL_USER: ghost
+          MYSQL_PASSWORD: "${DB_PASSWORD}"
+          MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/mysql
+      web-{{.Name}}:
+        image: ghost:5.114-alpine
+        restart: unless-stopped
+        ports:
+          - "2368"
+        environment:
+          NODE_ENV: production
+          url: "{{.SiteURL}}"
+          database__client: mysql
+          database__connection__host: "db-{{.Name}}"
+          database__connection__user: ghost
+          database__connection__password: "${DB_PASSWORD}"
+          database__connection__database: ghost
+        volumes:
+          - ghost_content:/var/lib/ghost/content

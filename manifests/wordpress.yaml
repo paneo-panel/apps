@@ -1,0 +1,60 @@
+id: wordpress
+name: WordPress
+version: "6.7.2"
+category: cms
+summary_de: Weltweit verbreitetstes CMS & Blog-System mit MariaDB-Datenbank, automatischen Salts und isoliertem Stack.
+summary_en: The world's most popular CMS and blogging platform with dedicated MariaDB database and isolated stack.
+homepage: https://wordpress.org
+docs_url: https://developer.wordpress.org
+min_memory_mb: 512
+default_memory_mb: 512
+default_cpu_limit: 1.0
+recommended_mode: docker
+native:
+  implemented: false
+  required_modules: [classic_web, runtimes_php, databases]
+  caddy_preset: wordpress
+  database_engine: mariadb
+  php_ini:
+    memory_limit: 256M
+    upload_max_filesize: 64M
+    post_max_size: 64M
+  cron_jobs:
+    - "wp cron event run --due-now"
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 80
+  update_note_de: Zieht die aktuelle gepinnte WordPress- & MariaDB-Minor-Version und startet den Stack neu.
+  update_note_en: Pulls the current pinned WordPress & MariaDB minor images and recreates the stack.
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: DB_ROOT_PASSWORD
+      encoding: alnum
+      length: 32
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: mariadb:11.4.5
+        restart: unless-stopped
+        environment:
+          MARIADB_DATABASE: wordpress
+          MARIADB_USER: wordpress
+          MARIADB_PASSWORD: "${DB_PASSWORD}"
+          MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/mysql
+      web-{{.Name}}:
+        image: wordpress:6.7.2-apache
+        restart: unless-stopped
+        ports:
+          - "80"
+        environment:
+          WORDPRESS_DB_HOST: "db-{{.Name}}:3306"
+          WORDPRESS_DB_NAME: wordpress
+          WORDPRESS_DB_USER: wordpress
+          WORDPRESS_DB_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - wp_data:/var/www/html

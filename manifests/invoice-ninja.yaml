@@ -1,0 +1,72 @@
+id: invoice-ninja
+name: Invoice Ninja
+version: "5.11"
+category: productivity
+summary_de: Open-Source-Rechnungsstellung, Angebote & Zeiterfassung auf Laravel-Basis mit eigener MariaDB.
+summary_en: Open-source Laravel invoicing, quotes, expenses, and time-tracking suite with dedicated MariaDB.
+homepage: https://invoiceninja.org
+docs_url: https://invoiceninja.github.io
+min_memory_mb: 768
+default_memory_mb: 1024
+default_cpu_limit: 1.5
+recommended_mode: docker
+native:
+  implemented: false
+  required_modules: [classic_web, runtimes_php, databases]
+  caddy_preset: symfony_laravel
+  database_engine: mariadb
+  cron_jobs:
+    - "php artisan schedule:run"
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 80
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: DB_ROOT_PASSWORD
+      encoding: alnum
+      length: 32
+    - key: APP_KEY
+      encoding: laravel_base64
+      length: 32
+    - key: IN_USER_PASSWORD
+      encoding: alnum
+      length: 20
+      expose_once: true
+      label_de: Initiales Admin-Passwort
+      label_en: Initial Admin Password
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: mariadb:11.4.5
+        restart: unless-stopped
+        environment:
+          MARIADB_DATABASE: ninja
+          MARIADB_USER: ninja
+          MARIADB_PASSWORD: "${DB_PASSWORD}"
+          MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/mysql
+      web-{{.Name}}:
+        image: invoiceninja/invoiceninja:5.11
+        restart: unless-stopped
+        ports:
+          - "80"
+        environment:
+          APP_URL: "{{.SiteURL}}"
+          APP_KEY: "${APP_KEY}"
+          APP_DEBUG: "false"
+          REQUIRE_HTTPS: "true"
+          TRUSTED_PROXIES: "*"
+          DB_HOST: "db-{{.Name}}"
+          DB_PORT: "3306"
+          DB_DATABASE: ninja
+          DB_USERNAME: ninja
+          DB_PASSWORD: "${DB_PASSWORD}"
+          IN_USER_EMAIL: "{{.AdminEmail}}"
+          IN_PASSWORD: "${IN_USER_PASSWORD}"
+        volumes:
+          - public_data:/var/www/app/public
+          - storage_data:/var/www/app/storage

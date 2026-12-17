@@ -1,0 +1,53 @@
+id: matomo
+name: Matomo
+version: "5.2.2"
+category: analytics
+summary_de: DSGVO-freundliche Open-Source-Webanalyse als datensouveräne Alternative zu Google Analytics.
+summary_en: Privacy-first open-source web analytics platform giving you full ownership of your traffic data.
+homepage: https://matomo.org
+docs_url: https://matomo.org/docs/
+min_memory_mb: 512
+default_memory_mb: 768
+default_cpu_limit: 1.0
+recommended_mode: docker
+native:
+  implemented: false
+  required_modules: [classic_web, runtimes_php, databases]
+  database_engine: mariadb
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 80
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: DB_ROOT_PASSWORD
+      encoding: alnum
+      length: 32
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: mariadb:11.4.5
+        restart: unless-stopped
+        environment:
+          MARIADB_DATABASE: matomo
+          MARIADB_USER: matomo
+          MARIADB_PASSWORD: "${DB_PASSWORD}"
+          MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/mysql
+      web-{{.Name}}:
+        image: matomo:5.2.2-apache
+        restart: unless-stopped
+        ports:
+          - "80"
+        environment:
+          MATOMO_DATABASE_HOST: "db-{{.Name}}"
+          MATOMO_DATABASE_ADAPTER: mysql
+          MATOMO_DATABASE_TABLES_PREFIX: matomo_
+          MATOMO_DATABASE_USERNAME: matomo
+          MATOMO_DATABASE_PASSWORD: "${DB_PASSWORD}"
+          MATOMO_DATABASE_DBNAME: matomo
+        volumes:
+          - matomo_data:/var/www/html

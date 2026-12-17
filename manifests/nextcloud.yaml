@@ -1,0 +1,65 @@
+id: nextcloud
+name: Nextcloud
+version: "30.0.6"
+category: productivity
+summary_de: Private Cloud für Dateien, Kalender, Kontakte & Kollaboration mit MariaDB und Redis-Cache.
+summary_en: Self-hosted cloud for files, calendars, contacts, and collaboration with MariaDB and Redis caching.
+homepage: https://nextcloud.com
+docs_url: https://docs.nextcloud.com
+min_memory_mb: 768
+default_memory_mb: 1024
+default_cpu_limit: 1.5
+recommended_mode: docker
+native:
+  implemented: false
+  required_modules: [classic_web, runtimes_php, databases]
+  database_engine: mariadb
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 80
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: DB_ROOT_PASSWORD
+      encoding: alnum
+      length: 32
+    - key: NEXTCLOUD_ADMIN_PASSWORD
+      encoding: alnum
+      length: 20
+      expose_once: true
+      label_de: "Nextcloud Admin-Passwort (Benutzer: admin)"
+      label_en: "Nextcloud Admin Password (User: admin)"
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: mariadb:11.4.5
+        restart: unless-stopped
+        environment:
+          MARIADB_DATABASE: nextcloud
+          MARIADB_USER: nextcloud
+          MARIADB_PASSWORD: "${DB_PASSWORD}"
+          MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/mysql
+      redis-{{.Name}}:
+        image: redis:7.4-alpine
+        restart: unless-stopped
+      web-{{.Name}}:
+        image: nextcloud:30.0.6-apache
+        restart: unless-stopped
+        ports:
+          - "80"
+        environment:
+          MYSQL_HOST: "db-{{.Name}}"
+          MYSQL_DATABASE: nextcloud
+          MYSQL_USER: nextcloud
+          MYSQL_PASSWORD: "${DB_PASSWORD}"
+          REDIS_HOST: "redis-{{.Name}}"
+          NEXTCLOUD_TRUSTED_DOMAINS: "{{.Domain}}"
+          OVERWRITEPROTOCOL: https
+          NEXTCLOUD_ADMIN_USER: admin
+          NEXTCLOUD_ADMIN_PASSWORD: "${NEXTCLOUD_ADMIN_PASSWORD}"
+        volumes:
+          - nc_data:/var/www/html

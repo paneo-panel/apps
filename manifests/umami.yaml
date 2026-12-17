@@ -1,0 +1,43 @@
+id: umami
+name: Umami
+version: "2.17.0"
+category: analytics
+summary_de: Extrem schnelle, Cookie-freie Webanalyse mit PostgreSQL-Datenbank und modernem Dashboard.
+summary_en: Fast, privacy-focused, cookie-free web analytics powered by PostgreSQL with a clean dashboard.
+homepage: https://umami.is
+docs_url: https://umami.is/docs
+min_memory_mb: 384
+default_memory_mb: 512
+default_cpu_limit: 1.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 3000
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: APP_SECRET
+      encoding: hex
+      length: 32
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: umami
+          POSTGRES_USER: umami
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: ghcr.io/umami-software/umami:postgresql-v2.17.0
+        restart: unless-stopped
+        ports:
+          - "3000"
+        environment:
+          DATABASE_URL: "postgresql://umami:${DB_PASSWORD}@db-{{.Name}}:5432/umami"
+          DATABASE_TYPE: postgresql
+          APP_SECRET: "${APP_SECRET}"
