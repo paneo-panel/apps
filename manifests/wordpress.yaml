@@ -9,9 +9,9 @@ docs_url: https://developer.wordpress.org
 min_memory_mb: 512
 default_memory_mb: 512
 default_cpu_limit: 1.0
-recommended_mode: docker
+recommended_mode: native
 native:
-  implemented: false
+  implemented: true
   required_modules: [classic_web, runtimes_php, databases]
   caddy_preset: wordpress
   database_engine: mariadb
