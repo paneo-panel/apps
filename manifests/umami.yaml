@@ -4,6 +4,8 @@ version: "2.17.0"
 category: analytics
 summary_de: Extrem schnelle, Cookie-freie Webanalyse mit PostgreSQL-Datenbank und modernem Dashboard.
 summary_en: Fast, privacy-focused, cookie-free web analytics powered by PostgreSQL with a clean dashboard.
+post_install_note_de: "Öffne {{.SiteURL}} und melde dich mit dem Standard-Login an: Benutzer 'admin', Passwort 'umami'. Bitte das Passwort direkt nach dem ersten Login unter Settings -> Profile ändern!"
+post_install_note_en: "Open {{.SiteURL}} and sign in with the built-in default login: username 'admin', password 'umami'. Change the password immediately under Settings -> Profile!"
 homepage: https://umami.is
 docs_url: https://umami.is/docs
 min_memory_mb: 384

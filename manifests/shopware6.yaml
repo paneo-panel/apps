@@ -4,6 +4,8 @@ version: "6.6.10.0"
 category: ecommerce
 summary_de: Moderne E-Commerce-Plattform (Symfony/PHP) vorkonfiguriert mit Shopware-6-Stack – empfohlen ab 1 GB RAM.
 summary_en: Modern Symfony/PHP e-commerce platform preconfigured as a Shopware 6 stack – 1 GB RAM or more recommended.
+post_install_note_de: "Storefront erreichbar unter {{.SiteURL}}, Administration unter {{.SiteURL}}/admin (Standard-Login: Benutzer 'admin', Passwort 'shopware' – bitte sofort ändern)."
+post_install_note_en: "Storefront available at {{.SiteURL}}, administration at {{.SiteURL}}/admin (default login: username 'admin', password 'shopware' — change immediately)."
 homepage: https://www.shopware.com
 docs_url: https://developer.shopware.com
 min_memory_mb: 1024

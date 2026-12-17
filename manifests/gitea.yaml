@@ -4,6 +4,8 @@ version: "1.23.6"
 category: devtools
 summary_de: Leichtgewichtiger Self-Hosted Git-Server mit Pull Requests, Issues, Packages und PostgreSQL.
 summary_en: Lightweight self-hosted Git service with pull requests, issue tracking, packages, and PostgreSQL.
+post_install_note_de: "Öffne {{.SiteURL}} und schließe die kurze Erstkonfiguration ab – PostgreSQL-Verbindung und Root-URL sind bereits vollständig vorkonfiguriert."
+post_install_note_en: "Open {{.SiteURL}} to finish the brief initial setup — PostgreSQL connection and root URL are already preconfigured."
 homepage: https://about.gitea.com
 docs_url: https://docs.gitea.com
 min_memory_mb: 384

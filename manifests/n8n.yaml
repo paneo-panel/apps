@@ -4,6 +4,8 @@ version: "1.83.2"
 category: automation
 summary_de: Leistungsstarke Workflow-Automatisierung mit über 400 Integrationen, Webhooks und KI-Nodes.
 summary_en: Fair-code workflow automation engine with 400+ integrations, webhooks, and AI agent nodes.
+post_install_note_de: "Öffne {{.SiteURL}} und lege beim ersten Besuch direkt deinen n8n-Owner-Account an (Encryption-Key & Webhook-URL sind bereits konfiguriert)."
+post_install_note_en: "Open {{.SiteURL}} to create your n8n owner account on first visit (encryption key and webhook URL are already configured)."
 homepage: https://n8n.io
 docs_url: https://docs.n8n.io
 min_memory_mb: 512

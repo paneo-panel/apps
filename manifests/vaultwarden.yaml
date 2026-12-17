@@ -4,6 +4,8 @@ version: "1.33.2"
 category: security
 summary_de: Ressourcensparender Bitwarden-kompatibler Passwort-Manager in Rust mit generiertem Admin-Token.
 summary_en: Lightweight Rust Bitwarden-compatible password manager with auto-generated admin token.
+post_install_note_de: "Öffne {{.SiteURL}}/admin und melde dich mit dem unten einmalig angezeigten ADMIN_TOKEN an, um Benutzer einzuladen (öffentliche Registrierung ist sicherheitsbedingt deaktiviert)."
+post_install_note_en: "Open {{.SiteURL}}/admin and sign in with the one-time ADMIN_TOKEN shown below to invite users (public signups are disabled by default)."
 homepage: https://github.com/dani-garcia/vaultwarden
 docs_url: https://github.com/dani-garcia/vaultwarden/wiki
 min_memory_mb: 128

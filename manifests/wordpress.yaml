@@ -4,6 +4,8 @@ version: "6.7.2"
 category: cms
 summary_de: Weltweit verbreitetstes CMS & Blog-System mit MariaDB-Datenbank, automatischen Salts und isoliertem Stack.
 summary_en: The world's most popular CMS and blogging platform with dedicated MariaDB database and isolated stack.
+post_install_note_de: "Bei Native-Installation ist WordPress direkt unter {{.SiteURL}}/wp-admin/ mit Benutzer 'admin' und dem einmaligen Passwort erreichbar (oder per 1-Klick-SSO auf der Site-Detailseite). Bei Docker-Installation starte den 1-Minuten-Setup-Wizard unter {{.SiteURL}}."
+post_install_note_en: "For Native installs, sign in at {{.SiteURL}}/wp-admin/ as 'admin' with the one-time password (or use 1-Click SSO on the site detail page). For Docker installs, complete the setup wizard at {{.SiteURL}}."
 homepage: https://wordpress.org
 docs_url: https://developer.wordpress.org
 min_memory_mb: 512

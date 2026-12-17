@@ -4,6 +4,8 @@ version: "6.2.10"
 category: productivity
 summary_de: Open-Source-Finanzmanager & Haushaltsbuch auf Laravel-Basis mit Budgets, Auswertungen und MariaDB.
 summary_en: Free and open-source Laravel personal finance manager with budgets, reports, and dedicated MariaDB.
+post_install_note_de: "Öffne {{.SiteURL}} und registriere beim ersten Besuch deinen Firefly-III-Benutzeraccount (MariaDB & APP_KEY sind bereits eingerichtet)."
+post_install_note_en: "Open {{.SiteURL}} and register your Firefly III user account on first visit (MariaDB and APP_KEY are already configured)."
 homepage: https://www.firefly-iii.org
 docs_url: https://docs.firefly-iii.org
 min_memory_mb: 512

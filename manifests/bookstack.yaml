@@ -4,6 +4,8 @@ version: "25.02"
 category: productivity
 summary_de: Schlankes, Laravel-basiertes Wiki & Wissensdatenbank-System mit Büchern, Kapiteln und Seiten.
 summary_en: Clean Laravel-based wiki and documentation platform organized into shelves, books, chapters, and pages.
+post_install_note_de: "Öffne {{.SiteURL}} und melde dich mit dem Standard-Admin an: E-Mail 'admin@admin.com', Passwort 'password'. Bitte Zugangsdaten direkt im Profil ändern!"
+post_install_note_en: "Open {{.SiteURL}} and sign in with the default admin account: email 'admin@admin.com', password 'password'. Change credentials immediately in your profile!"
 homepage: https://www.bookstackapp.com
 docs_url: https://www.bookstackapp.com/docs/
 min_memory_mb: 512

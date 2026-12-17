@@ -4,6 +4,8 @@ version: "1.23.16"
 category: analytics
 summary_de: Schlankes Self-Hosted-Monitoring mit HTTP-/TCP-/DNS-Checks, Status-Seiten und Benachrichtigungen.
 summary_en: Lightweight self-hosted uptime monitor with HTTP/TCP/DNS checks, status pages, and alerting.
+post_install_note_de: "Öffne {{.SiteURL}} und richte beim ersten Besuch deinen Admin-Account ein."
+post_install_note_en: "Open {{.SiteURL}} and create your admin account on first visit."
 homepage: https://uptime.kuma.pet
 docs_url: https://github.com/louislam/uptime-kuma/wiki
 min_memory_mb: 256

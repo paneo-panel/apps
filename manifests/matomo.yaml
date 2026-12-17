@@ -4,6 +4,8 @@ version: "5.2.2"
 category: analytics
 summary_de: DSGVO-freundliche Open-Source-Webanalyse als datensouveräne Alternative zu Google Analytics.
 summary_en: Privacy-first open-source web analytics platform giving you full ownership of your traffic data.
+post_install_note_de: "Öffne {{.SiteURL}} und durchlaufe den Matomo-Installations-Assistenten (MariaDB-Zugangsdaten sind bereits automatisch hinterlegt)."
+post_install_note_en: "Open {{.SiteURL}} and complete the Matomo setup wizard (MariaDB database credentials are already preconfigured)."
 homepage: https://matomo.org
 docs_url: https://matomo.org/docs/
 min_memory_mb: 512

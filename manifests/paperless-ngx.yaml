@@ -4,6 +4,8 @@ version: "2.14.7"
 category: productivity
 summary_de: Intelligentes Dokumentenmanagement mit OCR, Volltextsuche, Tags, PostgreSQL und Redis.
 summary_en: Smart document management system with OCR, full-text search, tagging, PostgreSQL, and Redis.
+post_install_note_de: "Öffne {{.SiteURL}} und melde dich als Benutzer 'admin' mit dem unten einmalig angezeigten Passwort an (OCR für Deutsch & Englisch vorkonfiguriert)."
+post_install_note_en: "Open {{.SiteURL}} and sign in as user 'admin' using the one-time password shown below (German & English OCR preconfigured)."
 homepage: https://docs.paperless-ngx.com
 docs_url: https://docs.paperless-ngx.com
 min_memory_mb: 1024

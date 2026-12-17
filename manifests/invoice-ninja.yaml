@@ -4,6 +4,8 @@ version: "5.11"
 category: productivity
 summary_de: Open-Source-Rechnungsstellung, Angebote & Zeiterfassung auf Laravel-Basis mit eigener MariaDB.
 summary_en: Open-source Laravel invoicing, quotes, expenses, and time-tracking suite with dedicated MariaDB.
+post_install_note_de: "Öffne {{.SiteURL}} und melde dich mit deiner angegebenen Admin-E-Mail und dem unten einmalig angezeigten Initial-Passwort an."
+post_install_note_en: "Open {{.SiteURL}} and sign in with your configured admin email and the one-time initial password shown below."
 homepage: https://invoiceninja.org
 docs_url: https://invoiceninja.github.io
 min_memory_mb: 768
