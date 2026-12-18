@@ -43,3 +43,13 @@ docker:
           DATABASE_URL: "postgresql://umami:${DB_PASSWORD}@db-{{.Name}}:5432/umami"
           DATABASE_TYPE: postgresql
           APP_SECRET: "${APP_SECRET}"
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/api/heartbeat"
+    healthcheck_timeout_sec: 60
+  upgrade_steps:
+    - from: ">=2.0.0 <3.0.0"
+      to: "3.5.0"
+      breaking: true
+      note_de: "Umami v3 wechselt auf das neue GHCR-Image (nur PostgreSQL). Bestehende PostgreSQL-16-Daten bleiben erhalten; vorab wird automatisch ein Backup erstellt."
+      note_en: "Umami v3 switches to the new GHCR image (PostgreSQL only). Existing PostgreSQL 16 data is preserved; an automatic pre-update backup is created first."
