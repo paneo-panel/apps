@@ -1,0 +1,61 @@
+id: listmonk
+name: Listmonk
+version: "6.2.0"
+category: automation
+summary_de: Extrem schnelles, selbstgehostetes Newsletter- & Mailinglisten-System mit Vorlagen, Segmentierung, Statistiken & SMTP-Anbindung.
+summary_en: High-performance self-hosted newsletter and mailing list manager with templates, segmentation, analytics, and SMTP integration.
+post_install_note_de: "Öffne {{.SiteURL}} und melde dich als Benutzer 'admin' mit dem einmalig angezeigten Passwort an. Unter Settings -> SMTP kannst du direkt deinen Paneo-Stalwart-Mailserver hinterlegen."
+post_install_note_en: "Open {{.SiteURL}} and sign in as user 'admin' using the one-time generated password. Configure your Paneo Stalwart mail server under Settings -> SMTP."
+homepage: https://listmonk.app
+docs_url: https://listmonk.app/docs/
+min_memory_mb: 256
+default_memory_mb: 512
+default_cpu_limit: 1.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 9000
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: LISTMONK_ADMIN_PASSWORD
+      encoding: alnum
+      length: 20
+      expose_once: true
+      label_de: "Listmonk Admin-Passwort (Benutzer: admin)"
+      label_en: "Listmonk Admin Password (User: admin)"
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: listmonk
+          POSTGRES_USER: listmonk
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: listmonk/listmonk:v6.2.0
+        restart: unless-stopped
+        command: ["sh", "-c", "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && ./listmonk --config ''"]
+        ports:
+          - "9000"
+        environment:
+          LISTMONK_app__address: "0.0.0.0:9000"
+          LISTMONK_db__host: "db-{{.Name}}"
+          LISTMONK_db__port: "5432"
+          LISTMONK_db__user: listmonk
+          LISTMONK_db__password: "${DB_PASSWORD}"
+          LISTMONK_db__database: listmonk
+          LISTMONK_db__ssl_mode: disable
+          LISTMONK_ADMIN_USER: admin
+          LISTMONK_ADMIN_PASSWORD: "${LISTMONK_ADMIN_PASSWORD}"
+        volumes:
+          - uploads_data:/listmonk/uploads
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/health"
+    healthcheck_timeout_sec: 90

@@ -1,0 +1,41 @@
+id: onlyoffice
+name: OnlyOffice Document Server
+version: "10.0.0"
+category: productivity
+summary_de: Kollaborativer Office-Document-Server (DOCX, XLSX, PPTX) zur direkten Integration in Nextcloud, OwnCloud oder eigene Web-Apps mit JWT-Schutz.
+summary_en: Collaborative Office Document Server (DOCX, XLSX, PPTX) with JWT authentication for seamless integration into Nextcloud, OwnCloud, or web apps.
+post_install_note_de: "Trage {{.SiteURL}} sowie das einmalig angezeigte JWT-Secret in der Nextcloud-App 'ONLYOFFICE' ein. Status-Check: {{.SiteURL}}/healthcheck."
+post_install_note_en: "Enter {{.SiteURL}} and the one-time JWT Secret shown above into the Nextcloud 'ONLYOFFICE' connector app. Health check: {{.SiteURL}}/healthcheck."
+homepage: https://www.onlyoffice.com
+docs_url: https://helpcenter.onlyoffice.com/installation/docs-community-install-docker.aspx
+min_memory_mb: 1536
+default_memory_mb: 2048
+default_cpu_limit: 2.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: container
+  image: onlyoffice/documentserver:10.0.0.1
+  container_port: 80
+  secrets:
+    - key: JWT_SECRET
+      encoding: alnum
+      length: 32
+      expose_once: true
+      label_de: "OnlyOffice JWT-Secret (für Nextcloud-Connector)"
+      label_en: "OnlyOffice JWT Secret (for Nextcloud connector)"
+  volumes:
+    - type: volume
+      source: oo_data
+      target: /var/www/onlyoffice/Data
+    - type: volume
+      source: oo_logs
+      target: /var/log/onlyoffice
+  env:
+    JWT_ENABLED: "true"
+    JWT_SECRET: "${JWT_SECRET}"
+    JWT_HEADER: Authorization
+  upgrade_policy:
+    auto_backup: false
+    healthcheck_path: "/healthcheck"
+    healthcheck_timeout_sec: 120

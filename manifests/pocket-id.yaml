@@ -1,0 +1,38 @@
+id: pocket-id
+name: Pocket ID
+version: "3.2.0"
+category: security
+summary_de: Ultraleichter, passwortloser OIDC-Identity-Provider (Passkeys / WebAuthn) als zentrales SSO für alle deine Self-Hosted-Apps.
+summary_en: Ultra-lightweight passwordless OIDC identity provider (Passkeys / WebAuthn) providing single sign-on across your self-hosted apps.
+post_install_note_de: "Öffne {{.SiteURL}}/setup, um deinen ersten Admin-Account direkt per Passkey (Touch ID, Face ID, YubiKey oder Passwortmanager) einzurichten."
+post_install_note_en: "Open {{.SiteURL}}/setup to enroll your first admin account with a Passkey (Touch ID, Face ID, YubiKey, or password manager)."
+homepage: https://pocket-id.org
+docs_url: https://pocket-id.org/docs
+min_memory_mb: 128
+default_memory_mb: 256
+default_cpu_limit: 0.5
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: container
+  image: ghcr.io/pocket-id/pocket-id:v3.2.0
+  container_port: 1411
+  secrets:
+    - key: ENCRYPTION_KEY
+      encoding: base64
+      length: 32
+  volumes:
+    - type: volume
+      source: pocket_id_data
+      target: /app/data
+    - type: volume
+      source: pocket_id_cache
+      target: /app/cache
+  env:
+    APP_URL: "{{.SiteURL}}"
+    TRUST_PROXY: "true"
+    ENCRYPTION_KEY: "${ENCRYPTION_KEY}"
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/healthz"
+    healthcheck_timeout_sec: 60

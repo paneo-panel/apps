@@ -1,0 +1,51 @@
+id: linkwarden
+name: Linkwarden
+version: "2.17.0"
+category: productivity
+summary_de: Kollaborativer Bookmark- & Webseiten-Archiv-Manager mit automatischen Screenshots, PDF-Archiven und Volltextsuche.
+summary_en: Collaborative bookmark and webpage archive manager with automatic screenshots, PDF snapshots, and full-text search.
+post_install_note_de: "Öffne {{.SiteURL}} und registriere den ersten Admin-Account. Nach dem Erstellen aller gewünschten Benutzer kannst du in den Einstellungen neue Registrierungen deaktivieren."
+post_install_note_en: "Open {{.SiteURL}} and register your first admin account. Once all users are created, disable open sign-ups in the settings."
+homepage: https://linkwarden.app
+docs_url: https://docs.linkwarden.app
+min_memory_mb: 768
+default_memory_mb: 1024
+default_cpu_limit: 1.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 3000
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: NEXTAUTH_SECRET
+      encoding: hex
+      length: 32
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: linkwarden
+          POSTGRES_USER: linkwarden
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: ghcr.io/linkwarden/linkwarden:v2.17.0
+        restart: unless-stopped
+        ports:
+          - "3000"
+        environment:
+          DATABASE_URL: "postgresql://linkwarden:${DB_PASSWORD}@db-{{.Name}}:5432/linkwarden"
+          NEXTAUTH_URL: "{{.SiteURL}}/api/v1/auth"
+          NEXTAUTH_SECRET: "${NEXTAUTH_SECRET}"
+        volumes:
+          - app_data:/data/data
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/"
+    healthcheck_timeout_sec: 90

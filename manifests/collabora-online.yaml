@@ -1,0 +1,35 @@
+id: collabora-online
+name: Collabora Online (CODE)
+version: "25.04.10"
+category: productivity
+summary_de: LibreOffice-basierter Online-Office-Server (WOPI) für Nextcloud Office, OwnCloud & Seafile – gehärtet ohne Root-Capabilities.
+summary_en: LibreOffice-powered online document editing server (WOPI) for Nextcloud Office, OwnCloud, and Seafile without root capabilities.
+post_install_note_de: "Trage {{.SiteURL}} in Nextcloud unter Einstellungen -> Nextcloud Office -> 'Eigenen Server verwenden' ein. Admin-Konsole erreichbar unter {{.SiteURL}}/browser/dist/admin/admin.html (Benutzer: admin, Passwort siehe oben)."
+post_install_note_en: "Enter {{.SiteURL}} in Nextcloud under Settings -> Nextcloud Office -> 'Use your own server'. Admin console is available at {{.SiteURL}}/browser/dist/admin/admin.html (user: admin, see one-time password above)."
+homepage: https://www.collaboraonline.com
+docs_url: https://sdk.collaboraonline.com/docs/installation/CODE_Docker_image.html
+min_memory_mb: 1024
+default_memory_mb: 1536
+default_cpu_limit: 2.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: container
+  image: collabora/code:25.04.10.3.1
+  container_port: 9980
+  secrets:
+    - key: COLLABORA_ADMIN_PASSWORD
+      encoding: alnum
+      length: 20
+      expose_once: true
+      label_de: "Collabora Admin-Passwort (Benutzer: admin)"
+      label_en: "Collabora Admin Password (User: admin)"
+  env:
+    username: admin
+    password: "${COLLABORA_ADMIN_PASSWORD}"
+    server_name: "{{.Domain}}"
+    extra_params: "--o:ssl.enable=false --o:ssl.termination=true --o:security.capabilities=false"
+  upgrade_policy:
+    auto_backup: false
+    healthcheck_path: "/hosting/discovery"
+    healthcheck_timeout_sec: 90

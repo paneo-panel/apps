@@ -1,0 +1,54 @@
+id: redmine
+name: Redmine
+version: "7.0.4"
+category: productivity
+summary_de: Bewährtes Open-Source-Projektmanagement & Issue-Tracking mit Gantt-Charts, Zeiterfassung, Wiki und REST-API.
+summary_en: Mature open-source project management and issue tracker featuring Gantt charts, time tracking, wikis, and REST API.
+post_install_note_de: "Öffne {{.SiteURL}} und melde dich mit dem Standard-Login an: Benutzer 'admin', Passwort 'admin'. Redmine erzwingt beim ersten Login direkt eine Passwortänderung."
+post_install_note_en: "Open {{.SiteURL}} and sign in with the built-in default login: username 'admin', password 'admin'. Redmine requires changing the password on first login."
+homepage: https://www.redmine.org
+docs_url: https://www.redmine.org/projects/redmine/wiki/Guide
+min_memory_mb: 512
+default_memory_mb: 768
+default_cpu_limit: 1.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 3000
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: REDMINE_SECRET_KEY_BASE
+      encoding: hex
+      length: 64
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: redmine
+          POSTGRES_USER: redmine
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: redmine:7.0.4-alpine
+        restart: unless-stopped
+        ports:
+          - "3000"
+        environment:
+          REDMINE_DB_POSTGRES: "db-{{.Name}}"
+          REDMINE_DB_DATABASE: redmine
+          REDMINE_DB_USERNAME: redmine
+          REDMINE_DB_PASSWORD: "${DB_PASSWORD}"
+          REDMINE_SECRET_KEY_BASE: "${REDMINE_SECRET_KEY_BASE}"
+        volumes:
+          - redmine_files:/usr/src/redmine/files
+          - redmine_plugins:/usr/src/redmine/plugins
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/"
+    healthcheck_timeout_sec: 90

@@ -1,0 +1,36 @@
+id: stirling-pdf
+name: Stirling-PDF
+version: "3.6.1"
+category: productivity
+summary_de: DSGVO-konformes All-in-One-PDF-Toolkit zum Zusammenfügen, Teilen, Komprimieren, OCR-Erkennen, Schwärzen und Signieren.
+summary_en: Privacy-first all-in-one PDF toolkit for merging, splitting, compressing, OCR, redacting, converting, and signing PDFs locally.
+post_install_note_de: "Öffne {{.SiteURL}} – Login ist standardmäßig aktiviert: Benutzer 'admin', Passwort 'stirling' (Passwort wird beim ersten Login sofort geändert)."
+post_install_note_en: "Open {{.SiteURL}} – authentication is enabled by default: username 'admin', password 'stirling' (you will be prompted to change it on first login)."
+homepage: https://stirlingpdf.com
+docs_url: https://docs.stirlingpdf.com
+min_memory_mb: 768
+default_memory_mb: 1024
+default_cpu_limit: 1.5
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: container
+  image: stirlingtools/stirling-pdf:3.6.1
+  container_port: 8080
+  volumes:
+    - type: volume
+      source: tessdata
+      target: /usr/share/tessdata
+    - type: volume
+      source: configs
+      target: /configs
+    - type: volume
+      source: custom_files
+      target: /customFiles
+  env:
+    SECURITY_ENABLELOGIN: "true"
+    LANGS: "de_DE,en_GB"
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/api/v1/info/status"
+    healthcheck_timeout_sec: 90

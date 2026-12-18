@@ -1,0 +1,75 @@
+id: bookorbit
+name: BookOrbit
+version: "3.13.0"
+category: productivity
+summary_de: Moderne, selbstgehostete E-Book-, Comic- & Hörbuch-Bibliothek mit Web-Reader, Kobo-/KOReader-Sync, Mobil-Apps und pgvector-Suche.
+summary_en: Modern self-hosted digital library for ebooks, comics, and audiobooks with web reader, Kobo/KOReader sync, mobile apps, and pgvector search.
+post_install_note_de: "Öffne {{.SiteURL}} und richte deinen Admin-Account mithilfe des einmalig angezeigten Setup-Bootstrap-Tokens ein. Bücher kannst du direkt über den Paneo-Dateimanager im Volume 'books_data' (/books) ablegen."
+post_install_note_en: "Open {{.SiteURL}} and complete initial admin setup using the one-time Setup Bootstrap Token shown above. You can upload books directly into the 'books_data' (/books) volume via Paneo's File Manager."
+homepage: https://bookorbit.app
+docs_url: https://github.com/bookorbit/bookorbit
+min_memory_mb: 768
+default_memory_mb: 1024
+default_cpu_limit: 1.5
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 3000
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: JWT_SECRET
+      encoding: hex
+      length: 32
+    - key: SETUP_BOOTSTRAP_TOKEN
+      encoding: hex
+      length: 24
+      expose_once: true
+      label_de: "BookOrbit Setup-Bootstrap-Token (für Ersteinrichtung)"
+      label_en: "BookOrbit Setup Bootstrap Token (for initial setup)"
+    - key: EMAIL_ENCRYPTION_KEY
+      encoding: hex
+      length: 32
+    - key: AI_ENCRYPTION_KEY
+      encoding: hex
+      length: 32
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: pgvector/pgvector:1.0.0-pg16
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: bookorbit
+          POSTGRES_USER: bookorbit
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: ghcr.io/bookorbit/bookorbit:3.13.0
+        restart: unless-stopped
+        ports:
+          - "3000"
+        environment:
+          NODE_ENV: production
+          PORT: "3000"
+          POSTGRES_HOST: "db-{{.Name}}"
+          POSTGRES_PORT: "5432"
+          POSTGRES_DB: bookorbit
+          POSTGRES_USER: bookorbit
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+          JWT_SECRET: "${JWT_SECRET}"
+          SETUP_BOOTSTRAP_TOKEN: "${SETUP_BOOTSTRAP_TOKEN}"
+          EMAIL_ENCRYPTION_KEY: "${EMAIL_ENCRYPTION_KEY}"
+          AI_ENCRYPTION_KEY: "${AI_ENCRYPTION_KEY}"
+          APP_URL: "{{.SiteURL}}"
+          CLIENT_URL: "{{.SiteURL}}"
+          LIBRARY_BROWSE_ROOT: "/books"
+        volumes:
+          - books_data:/books
+          - app_data:/data
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/"
+    healthcheck_timeout_sec: 90

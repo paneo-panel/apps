@@ -1,0 +1,34 @@
+id: gotenberg
+name: Gotenberg
+version: "9.16.0"
+category: devtools
+summary_de: Entwicklerfreundliche API zur PDF-Generierung aus HTML, Markdown & Office-Dokumenten (Chromium + LibreOffice) mit Basic-Auth-Schutz.
+summary_en: Developer-friendly API to generate PDFs from HTML, Markdown, and Office documents (Chromium + LibreOffice) protected by Basic Auth.
+post_install_note_de: "API erreichbar unter {{.SiteURL}} (geschützt per HTTP Basic Auth: Benutzer 'gotenberg', Passwort siehe oben). Beispiel-Healthcheck: curl -u gotenberg:<passwort> {{.SiteURL}}/health."
+post_install_note_en: "API available at {{.SiteURL}} (protected with HTTP Basic Auth: username 'gotenberg', see one-time password above). Example health check: curl -u gotenberg:<password> {{.SiteURL}}/health."
+homepage: https://gotenberg.dev
+docs_url: https://gotenberg.dev/docs/getting-started/introduction
+min_memory_mb: 768
+default_memory_mb: 1024
+default_cpu_limit: 1.5
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: container
+  image: gotenberg/gotenberg:9.16.0
+  container_port: 3000
+  secrets:
+    - key: GOTENBERG_PASSWORD
+      encoding: alnum
+      length: 24
+      expose_once: true
+      label_de: "Gotenberg API Basic-Auth Passwort (Benutzer: gotenberg)"
+      label_en: "Gotenberg API Basic Auth Password (User: gotenberg)"
+  env:
+    GOTENBERG_API_ENABLE_BASIC_AUTH: "true"
+    GOTENBERG_API_BASIC_AUTH_USERNAME: gotenberg
+    GOTENBERG_API_BASIC_AUTH_PASSWORD: "${GOTENBERG_PASSWORD}"
+  upgrade_policy:
+    auto_backup: false
+    healthcheck_path: "/health"
+    healthcheck_timeout_sec: 60

@@ -1,0 +1,35 @@
+id: open-webui
+name: Open WebUI
+version: "0.14.1"
+category: devtools
+summary_de: Selbstgehostete KI-Chat-Oberfläche mit RAG-Dokumentensuche, Multi-User-Verwaltung und direkter Anbindung an LiteLLM, OpenAI oder Ollama.
+summary_en: Self-hosted AI chat interface with RAG document search, multi-user permissions, and direct integration with LiteLLM, OpenAI, or Ollama.
+post_install_note_de: "Öffne {{.SiteURL}} und registriere den ersten Account – dieser erhält automatisch Admin-Rechte. Unter Admin Panel -> Connections kannst du direkt deinen LiteLLM Proxy oder OpenAI-kompatible APIs hinterlegen."
+post_install_note_en: "Open {{.SiteURL}} and register the first account – it automatically becomes admin. Configure your LiteLLM Proxy or OpenAI-compatible APIs under Admin Panel -> Connections."
+homepage: https://openwebui.com
+docs_url: https://docs.openwebui.com
+min_memory_mb: 768
+default_memory_mb: 1536
+default_cpu_limit: 1.5
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: container
+  image: ghcr.io/open-webui/open-webui:v0.14.1
+  container_port: 8080
+  secrets:
+    - key: WEBUI_SECRET_KEY
+      encoding: hex
+      length: 32
+  volumes:
+    - type: volume
+      source: webui_data
+      target: /app/backend/data
+  env:
+    WEBUI_SECRET_KEY: "${WEBUI_SECRET_KEY}"
+    WEBUI_URL: "{{.SiteURL}}"
+    ENABLE_SIGNUP: "true"
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/health"
+    healthcheck_timeout_sec: 120

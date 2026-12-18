@@ -1,0 +1,38 @@
+id: meilisearch
+name: Meilisearch
+version: "1.60.2"
+category: devtools
+summary_de: Blitzschnelle, fehlertolerante Volltext- & Hybrid-Suchmaschine mit REST-API, Facettenfiltern und automatischem Master-Key.
+summary_en: Lightning-fast typo-tolerant full-text and hybrid search engine with REST API, faceting, and auto-generated master key.
+post_install_note_de: "API erreichbar unter {{.SiteURL}}. Authentifiziere dich per Header 'Authorization: Bearer <Master-Key>' (siehe Einmal-Zugangsdaten oben) und lege für Frontend-Suchen dedizierte Read-Only-API-Keys an."
+post_install_note_en: "API available at {{.SiteURL}}. Authenticate using 'Authorization: Bearer <Master-Key>' (shown above) and mint scoped search-only keys for frontend clients."
+homepage: https://www.meilisearch.com
+docs_url: https://www.meilisearch.com/docs
+min_memory_mb: 512
+default_memory_mb: 1024
+default_cpu_limit: 1.5
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: container
+  image: getmeili/meilisearch:v1.60.2
+  container_port: 7700
+  secrets:
+    - key: MEILI_MASTER_KEY
+      encoding: hex
+      length: 24
+      expose_once: true
+      label_de: "Meilisearch Master-Key (API Bearer Token)"
+      label_en: "Meilisearch Master Key (API Bearer Token)"
+  volumes:
+    - type: volume
+      source: meili_data
+      target: /meili_data
+  env:
+    MEILI_ENV: production
+    MEILI_MASTER_KEY: "${MEILI_MASTER_KEY}"
+    MEILI_NO_ANALYTICS: "true"
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/health"
+    healthcheck_timeout_sec: 60

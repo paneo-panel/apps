@@ -1,0 +1,55 @@
+id: prefect
+name: Prefect 3
+version: "3.9.8"
+category: automation
+summary_de: Moderne Python-Workflow- & Datenpipeline-Orchestrierung (Prefect 3) mit PostgreSQL-Backend, Web-UI und Basic-Auth-Schutz.
+summary_en: Modern Python workflow and data pipeline orchestration (Prefect 3) with PostgreSQL backend, web UI, and Basic Auth protection.
+post_install_note_de: "Öffne {{.SiteURL}} und melde dich mit Benutzer 'admin' und dem einmalig angezeigten Passwort an. Für CLI/Worker: PREFECT_API_URL={{.SiteURL}}/api und PREFECT_API_AUTH_STRING=admin:<passwort>."
+post_install_note_en: "Open {{.SiteURL}} and sign in as user 'admin' using the one-time generated password. For CLI/workers set PREFECT_API_URL={{.SiteURL}}/api and PREFECT_API_AUTH_STRING=admin:<password>."
+homepage: https://www.prefect.io
+docs_url: https://docs.prefect.io
+min_memory_mb: 768
+default_memory_mb: 1024
+default_cpu_limit: 1.5
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 4200
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: PREFECT_AUTH_PASSWORD
+      encoding: alnum
+      length: 24
+      expose_once: true
+      label_de: "Prefect UI & API Passwort (Benutzer: admin)"
+      label_en: "Prefect UI & API Password (User: admin)"
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: prefect
+          POSTGRES_USER: prefect
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: prefecthq/prefect:3.9.8-python3.12
+        restart: unless-stopped
+        command: ["prefect", "server", "start", "--host", "0.0.0.0", "--port", "4200"]
+        ports:
+          - "4200"
+        environment:
+          PREFECT_API_DATABASE_CONNECTION_URL: "postgresql+asyncpg://prefect:${DB_PASSWORD}@db-{{.Name}}:5432/prefect"
+          PREFECT_UI_API_URL: "{{.SiteURL}}/api"
+          PREFECT_SERVER_API_AUTH_STRING: "admin:${PREFECT_AUTH_PASSWORD}"
+        volumes:
+          - prefect_data:/root/.prefect
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/api/health"
+    healthcheck_timeout_sec: 90

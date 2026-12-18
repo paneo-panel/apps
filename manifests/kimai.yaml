@@ -1,0 +1,64 @@
+id: kimai
+name: Kimai
+version: "2.76.0"
+category: productivity
+summary_de: Open-Source-Zeiterfassung für Agenturen, Teams & Freelancer mit Kunden, Projekten, Budgets und Rechnungsexport.
+summary_en: Open-source time tracking for agencies, teams, and freelancers with customers, projects, budgets, and invoicing.
+post_install_note_de: "Öffne {{.SiteURL}} und melde dich mit deiner Admin-E-Mail ({{.AdminEmail}}) und dem einmalig angezeigten Admin-Passwort an."
+post_install_note_en: "Open {{.SiteURL}} and sign in using your admin email ({{.AdminEmail}}) and the one-time generated admin password."
+homepage: https://www.kimai.org
+docs_url: https://www.kimai.org/documentation/
+min_memory_mb: 512
+default_memory_mb: 768
+default_cpu_limit: 1.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 8001
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: DB_ROOT_PASSWORD
+      encoding: alnum
+      length: 32
+    - key: APP_SECRET
+      encoding: hex
+      length: 32
+    - key: ADMINPASS
+      encoding: alnum
+      length: 20
+      expose_once: true
+      label_de: "Kimai Admin-Passwort"
+      label_en: "Kimai Admin Password"
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: mariadb:11.4.5
+        restart: unless-stopped
+        environment:
+          MARIADB_DATABASE: kimai
+          MARIADB_USER: kimai
+          MARIADB_PASSWORD: "${DB_PASSWORD}"
+          MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/mysql
+      web-{{.Name}}:
+        image: kimai/kimai2:2.76.0
+        restart: unless-stopped
+        ports:
+          - "8001"
+        environment:
+          DATABASE_URL: "mysql://kimai:${DB_PASSWORD}@db-{{.Name}}:3306/kimai?charset=utf8mb4&serverVersion=11.4.5-MariaDB"
+          APP_SECRET: "${APP_SECRET}"
+          ADMINMAIL: "{{.AdminEmail}}"
+          ADMINPASS: "${ADMINPASS}"
+          TRUSTED_HOSTS: "localhost,127.0.0.1,{{.Domain}}"
+        volumes:
+          - kimai_data:/opt/kimai/var/data
+          - kimai_plugins:/opt/kimai/var/plugins
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/login"
+    healthcheck_timeout_sec: 90

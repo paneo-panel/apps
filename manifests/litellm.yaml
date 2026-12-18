@@ -1,0 +1,64 @@
+id: litellm
+name: LiteLLM Proxy
+version: "1.114.0"
+category: devtools
+summary_de: Zentrales OpenAI-kompatibles KI-API-Gateway für über 100 LLM-Provider mit Admin-UI, Virtuellen Keys, Budgets & PostgreSQL.
+summary_en: Unified OpenAI-compatible AI gateway for 100+ LLM providers with Admin UI, virtual keys, budgets, and PostgreSQL persistence.
+post_install_note_de: "Admin-UI erreichbar unter {{.SiteURL}}/ui (Benutzer: admin, Passwort & Master-Key siehe Einmal-Zugangsdaten). Modelle lassen sich direkt in der UI anlegen (STORE_MODEL_IN_DB aktiv); OpenAI-Base-URL: {{.SiteURL}}/v1."
+post_install_note_en: "Admin UI available at {{.SiteURL}}/ui (username: admin, see one-time password & master key above). Add LLM providers directly in the UI (STORE_MODEL_IN_DB enabled); OpenAI base URL: {{.SiteURL}}/v1."
+homepage: https://www.litellm.ai
+docs_url: https://docs.litellm.ai
+min_memory_mb: 768
+default_memory_mb: 1024
+default_cpu_limit: 1.5
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 4000
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: LITELLM_MASTER_KEY
+      encoding: hex
+      length: 24
+      expose_once: true
+      label_de: "LiteLLM Master-Key (mit 'sk-' Präfix nutzen)"
+      label_en: "LiteLLM Master Key (prefix with 'sk-')"
+    - key: LITELLM_SALT_KEY
+      encoding: hex
+      length: 32
+    - key: LITELLM_UI_PASSWORD
+      encoding: alnum
+      length: 20
+      expose_once: true
+      label_de: "LiteLLM Admin-UI Passwort (Benutzer: admin)"
+      label_en: "LiteLLM Admin UI Password (User: admin)"
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: litellm
+          POSTGRES_USER: litellm
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: ghcr.io/berriai/litellm:v1.114.0
+        restart: unless-stopped
+        ports:
+          - "4000"
+        environment:
+          DATABASE_URL: "postgresql://litellm:${DB_PASSWORD}@db-{{.Name}}:5432/litellm"
+          STORE_MODEL_IN_DB: "True"
+          LITELLM_MASTER_KEY: "sk-${LITELLM_MASTER_KEY}"
+          LITELLM_SALT_KEY: "${LITELLM_SALT_KEY}"
+          UI_USERNAME: admin
+          UI_PASSWORD: "${LITELLM_UI_PASSWORD}"
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/health/liveliness"
+    healthcheck_timeout_sec: 90

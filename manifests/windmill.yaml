@@ -1,0 +1,56 @@
+id: windmill
+name: Windmill
+version: "1.913.0"
+category: automation
+summary_de: Entwickler-Plattform für Python-, TypeScript-, Go- & SQL-Skripte, Workflows und interne Admin-UIs mit dediziertem Worker.
+summary_en: Developer platform to turn Python, TypeScript, Go, and SQL scripts into workflows, webhooks, and internal UIs with dedicated worker.
+post_install_note_de: "Öffne {{.SiteURL}} und melde dich mit dem Standard-Superadmin an: E-Mail 'admin@windmill.dev', Passwort 'changeme'. Bitte das Passwort direkt nach dem ersten Login ändern!"
+post_install_note_en: "Open {{.SiteURL}} and sign in with the built-in superadmin: email 'admin@windmill.dev', password 'changeme'. Change this password immediately after first login!"
+homepage: https://www.windmill.dev
+docs_url: https://www.windmill.dev/docs/intro
+min_memory_mb: 1024
+default_memory_mb: 1536
+default_cpu_limit: 2.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 8000
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: windmill
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: ghcr.io/windmill-labs/windmill:1.913.0
+        restart: unless-stopped
+        ports:
+          - "8000"
+        environment:
+          DATABASE_URL: "postgres://postgres:${DB_PASSWORD}@db-{{.Name}}:5432/windmill?sslmode=disable"
+          MODE: server
+          BASE_URL: "{{.SiteURL}}"
+      worker-{{.Name}}:
+        image: ghcr.io/windmill-labs/windmill:1.913.0
+        restart: unless-stopped
+        environment:
+          DATABASE_URL: "postgres://postgres:${DB_PASSWORD}@db-{{.Name}}:5432/windmill?sslmode=disable"
+          MODE: worker
+          WORKER_GROUP: default
+          DISABLE_NSJAIL: "true"
+        volumes:
+          - worker_cache:/tmp/windmill/cache
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/api/version"
+    healthcheck_timeout_sec: 90

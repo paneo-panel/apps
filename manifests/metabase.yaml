@@ -1,0 +1,54 @@
+id: metabase
+name: Metabase
+version: "0.66.1"
+category: analytics
+summary_de: Open-Source Business Intelligence & SQL-Dashboards für PostgreSQL, MariaDB/MySQL und externe Datenquellen mit automatischen Reports.
+summary_en: Open-source business intelligence and SQL dashboards for PostgreSQL, MariaDB/MySQL, and external data sources with scheduled reports.
+post_install_note_de: "Öffne {{.SiteURL}} (Erststart dauert ca. 30–60 Sekunden für JVM- & DB-Initialisierung) und folge dem Setup-Assistenten."
+post_install_note_en: "Open {{.SiteURL}} (first startup takes ~30–60 seconds for JVM and DB initialization) and complete the setup wizard."
+homepage: https://www.metabase.com
+docs_url: https://www.metabase.com/docs/latest/
+min_memory_mb: 1024
+default_memory_mb: 1536
+default_cpu_limit: 1.5
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 3000
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: MB_ENCRYPTION_SECRET_KEY
+      encoding: base64
+      length: 32
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: metabase
+          POSTGRES_USER: metabase
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: metabase/metabase:v0.66.1.2
+        restart: unless-stopped
+        ports:
+          - "3000"
+        environment:
+          MB_DB_TYPE: postgres
+          MB_DB_HOST: "db-{{.Name}}"
+          MB_DB_PORT: "5432"
+          MB_DB_DBNAME: metabase
+          MB_DB_USER: metabase
+          MB_DB_PASS: "${DB_PASSWORD}"
+          MB_ENCRYPTION_SECRET_KEY: "${MB_ENCRYPTION_SECRET_KEY}"
+          MB_SITE_URL: "{{.SiteURL}}"
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/api/health"
+    healthcheck_timeout_sec: 120

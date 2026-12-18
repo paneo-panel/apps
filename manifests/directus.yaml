@@ -1,0 +1,71 @@
+id: directus
+name: Directus
+version: "12.7.0"
+category: devtools
+summary_de: Modernes Headless CMS & Instant-REST/GraphQL-API-Backend auf PostgreSQL mit Redis-Caching, Medienbibliothek und Flows.
+summary_en: Modern headless CMS and instant REST/GraphQL API platform on PostgreSQL with Redis caching, asset management, and automation flows.
+post_install_note_de: "Öffne {{.SiteURL}} und melde dich mit deiner Admin-E-Mail ({{.AdminEmail}}) und dem einmalig angezeigten Passwort an."
+post_install_note_en: "Open {{.SiteURL}} and sign in with your admin email ({{.AdminEmail}}) and the one-time generated password."
+homepage: https://directus.io
+docs_url: https://docs.directus.io
+min_memory_mb: 512
+default_memory_mb: 1024
+default_cpu_limit: 1.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 8055
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: DIRECTUS_SECRET
+      encoding: hex
+      length: 32
+    - key: ADMIN_PASSWORD
+      encoding: alnum
+      length: 20
+      expose_once: true
+      label_de: "Directus Admin-Passwort"
+      label_en: "Directus Admin Password"
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: directus
+          POSTGRES_USER: directus
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      redis-{{.Name}}:
+        image: redis:7.4-alpine
+        restart: unless-stopped
+      web-{{.Name}}:
+        image: directus/directus:12.7.0
+        restart: unless-stopped
+        ports:
+          - "8055"
+        environment:
+          SECRET: "${DIRECTUS_SECRET}"
+          DB_CLIENT: pg
+          DB_HOST: "db-{{.Name}}"
+          DB_PORT: "5432"
+          DB_DATABASE: directus
+          DB_USER: directus
+          DB_PASSWORD: "${DB_PASSWORD}"
+          CACHE_ENABLED: "true"
+          CACHE_STORE: redis
+          REDIS: "redis://redis-{{.Name}}:6379"
+          ADMIN_EMAIL: "{{.AdminEmail}}"
+          ADMIN_PASSWORD: "${ADMIN_PASSWORD}"
+          PUBLIC_URL: "{{.SiteURL}}"
+        volumes:
+          - uploads_data:/directus/uploads
+          - extensions_data:/directus/extensions
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/server/health"
+    healthcheck_timeout_sec: 90

@@ -1,0 +1,55 @@
+id: vikunja
+name: Vikunja
+version: "2.8.0"
+category: productivity
+summary_de: Schnelle, übersichtliche Open-Source-Aufgaben- & Kanban-Verwaltung mit Gantt-Ansicht, CalDAV, Team-Projekten und PostgreSQL.
+summary_en: Fast, clean open-source task and Kanban manager featuring Gantt views, CalDAV sync, team projects, and PostgreSQL storage.
+post_install_note_de: "Öffne {{.SiteURL}} und registriere deinen ersten Benutzer. Danach kannst du bei Bedarf VIKUNJA_SERVICE_ENABLEREGISTRATION auf false setzen."
+post_install_note_en: "Open {{.SiteURL}} and register your first user. Afterwards you may set VIKUNJA_SERVICE_ENABLEREGISTRATION to false if desired."
+homepage: https://vikunja.io
+docs_url: https://vikunja.io/docs/
+min_memory_mb: 256
+default_memory_mb: 512
+default_cpu_limit: 1.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 3456
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: VIKUNJA_JWT_SECRET
+      encoding: hex
+      length: 32
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: vikunja
+          POSTGRES_USER: vikunja
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: vikunja/vikunja:2.8.0
+        restart: unless-stopped
+        ports:
+          - "3456"
+        environment:
+          VIKUNJA_SERVICE_PUBLICURL: "{{.SiteURL}}"
+          VIKUNJA_SERVICE_JWTSECRET: "${VIKUNJA_JWT_SECRET}"
+          VIKUNJA_DATABASE_TYPE: postgres
+          VIKUNJA_DATABASE_HOST: "db-{{.Name}}"
+          VIKUNJA_DATABASE_DATABASE: vikunja
+          VIKUNJA_DATABASE_USER: vikunja
+          VIKUNJA_DATABASE_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - vikunja_files:/app/vikunja/files
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/api/v1/info"
+    healthcheck_timeout_sec: 60

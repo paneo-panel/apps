@@ -1,0 +1,60 @@
+id: immich
+name: Immich
+version: "3.4.3"
+category: productivity
+summary_de: Hochperformante, selbstgehostete Foto- & Video-Sicherung (Google-Photos-Alternative) mit KI-Gesichtserkennung, Valkey & pgvector.
+summary_en: High-performance self-hosted photo and video backup (Google Photos alternative) with ML search, Valkey, and pgvector.
+post_install_note_de: "Öffne {{.SiteURL}} und richte deinen ersten Admin-Account ein. Für iOS/Android nutze die offizielle Immich-App mit Server-URL {{.SiteURL}}/api."
+post_install_note_en: "Open {{.SiteURL}} to create your initial admin account. In the official iOS/Android Immich app, connect to {{.SiteURL}}/api."
+homepage: https://immich.app
+docs_url: https://immich.app/docs
+min_memory_mb: 2048
+default_memory_mb: 3072
+default_cpu_limit: 2.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 2283
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: ghcr.io/immich-app/postgres:16-vectorchord0.4.3-pgvectors0.3.0
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: immich
+          POSTGRES_USER: immich
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+          POSTGRES_INITDB_ARGS: "--data-checksums"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      ml-{{.Name}}:
+        image: ghcr.io/immich-app/immich-machine-learning:v3.4.3
+        restart: unless-stopped
+        volumes:
+          - model_cache:/cache
+      redis-{{.Name}}:
+        image: valkey/valkey:8.1.13-alpine
+        restart: unless-stopped
+      web-{{.Name}}:
+        image: ghcr.io/immich-app/immich-server:v3.4.3
+        restart: unless-stopped
+        ports:
+          - "2283"
+        environment:
+          DB_HOSTNAME: "db-{{.Name}}"
+          DB_DATABASE_NAME: immich
+          DB_USERNAME: immich
+          DB_PASSWORD: "${DB_PASSWORD}"
+          REDIS_HOSTNAME: "redis-{{.Name}}"
+          IMMICH_MACHINE_LEARNING_URL: "http://ml-{{.Name}}:3003"
+        volumes:
+          - upload_data:/data
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/api/server/ping"
+    healthcheck_timeout_sec: 120

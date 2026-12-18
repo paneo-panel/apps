@@ -1,0 +1,51 @@
+id: nocodb
+name: NocoDB
+version: "2026.11.0"
+category: devtools
+summary_de: Open-Source-Airtable-Alternative – verwandelt PostgreSQL in kollaborative Tabellen, Kanban-Boards, Formulare und REST-APIs.
+summary_en: Open-source Airtable alternative turning PostgreSQL into smart spreadsheets, Kanban views, forms, and REST APIs.
+post_install_note_de: "Öffne {{.SiteURL}} und lege beim ersten Start deinen Super-Admin-Account an."
+post_install_note_en: "Open {{.SiteURL}} and create your super-admin account on first launch."
+homepage: https://nocodb.com
+docs_url: https://docs.nocodb.com
+min_memory_mb: 512
+default_memory_mb: 1024
+default_cpu_limit: 1.0
+recommended_mode: docker
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 8080
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: NC_AUTH_JWT_SECRET
+      encoding: hex
+      length: 32
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: nocodb
+          POSTGRES_USER: nocodb
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: nocodb/nocodb:2026.11.0
+        restart: unless-stopped
+        ports:
+          - "8080"
+        environment:
+          NC_DB: "pg://db-{{.Name}}:5432?u=nocodb&p=${DB_PASSWORD}&d=nocodb"
+          NC_AUTH_JWT_SECRET: "${NC_AUTH_JWT_SECRET}"
+          NC_PUBLIC_URL: "{{.SiteURL}}"
+        volumes:
+          - nc_data:/usr/app/data
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/api/v1/health"
+    healthcheck_timeout_sec: 90
