@@ -1,0 +1,48 @@
+id: imgproxy
+name: imgproxy
+version: "4.0.27"
+category: devtools
+summary_de: Hochperformanter, sicherer Bild-Optimierungs- & Resize-Proxy (WebP/AVIF) mit automatischem HMAC-Signatur-Schlüssel & Salt.
+summary_en: Fast, secure on-the-fly image resizing and optimization proxy (WebP/AVIF) with auto-generated HMAC signing key and salt.
+post_install_note_de: "imgproxy läuft unter {{.SiteURL}} (Healthcheck: {{.SiteURL}}/health). Nutze IMGPROXY_KEY und IMGPROXY_SALT aus den Einmal-Zugangsdaten zum Signieren deiner Bild-URLs."
+post_install_note_en: "imgproxy is running at {{.SiteURL}} (health check: {{.SiteURL}}/health). Use IMGPROXY_KEY and IMGPROXY_SALT from the one-time secrets above to sign your image URLs."
+homepage: https://imgproxy.net
+docs_url: https://docs.imgproxy.net
+min_memory_mb: 256
+default_memory_mb: 512
+default_cpu_limit: 1.5
+recommended_mode: docker
+cache:
+  asset_cache: true
+  varnish_recommended: true
+  varnish_preset: custom
+  varnish_ttl_seconds: 86400
+docker:
+  required_modules: [docker]
+  mode: container
+  image: ghcr.io/imgproxy/imgproxy:v4.0.27
+  container_port: 8080
+  secrets:
+    - key: IMGPROXY_KEY
+      encoding: hex
+      length: 32
+      expose_once: true
+      label_de: "imgproxy Signatur-Key (IMGPROXY_KEY)"
+      label_en: "imgproxy Signing Key (IMGPROXY_KEY)"
+    - key: IMGPROXY_SALT
+      encoding: hex
+      length: 32
+      expose_once: true
+      label_de: "imgproxy Signatur-Salt (IMGPROXY_SALT)"
+      label_en: "imgproxy Signing Salt (IMGPROXY_SALT)"
+  env:
+    IMGPROXY_BIND: ":8080"
+    IMGPROXY_KEY: "${IMGPROXY_KEY}"
+    IMGPROXY_SALT: "${IMGPROXY_SALT}"
+    IMGPROXY_ENABLE_WEBP_DETECTION: "true"
+    IMGPROXY_ENABLE_AVIF_DETECTION: "true"
+    IMGPROXY_TTL: "31536000"
+  upgrade_policy:
+    auto_backup: false
+    healthcheck_path: "/health"
+    healthcheck_timeout_sec: 45

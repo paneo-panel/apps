@@ -1,0 +1,76 @@
+id: payload
+name: Payload CMS
+version: "3.97.0"
+category: cms
+summary_de: Code-First Headless CMS & Next.js-Applikations-Framework mit PostgreSQL 16, automatischem PAYLOAD_SECRET und eigenem App-Image.
+summary_en: Code-first headless CMS and Next.js application framework with PostgreSQL 16, auto-generated PAYLOAD_SECRET, and your custom built app image.
+post_install_note_de: "Ersetze bei Bedarf das Container-Image durch dein gebautes Payload-Projekt (z. B. via Registry-Login oder Paneo Git-Deploy) und öffne {{.SiteURL}}/admin für das erste Admin-Konto. Dein PAYLOAD_SECRET findest du in den Einmal-Zugangsdaten."
+post_install_note_en: "Point the image to your built Payload project (via private registry or Paneo Git Deploy) and open {{.SiteURL}}/admin to create your first admin user. Your PAYLOAD_SECRET is shown in the one-time secrets above."
+homepage: https://payloadcms.com
+docs_url: https://payloadcms.com/docs
+min_memory_mb: 512
+default_memory_mb: 1024
+default_cpu_limit: 1.5
+recommended_mode: docker
+fields:
+  - name: payload_image
+    label_de: "Eigenes Payload Docker-Image (mit festem Tag)"
+    label_en: "Custom Payload Docker Image (pinned tag)"
+    placeholder: "ghcr.io/your-org/my-payload-app:1.0.0"
+    default: "ghcr.io/your-org/my-payload-app:1.0.0"
+    type: text
+    required: true
+    max_len: 180
+cache:
+  asset_cache: true
+  varnish_recommended: false
+  varnish_preset: custom
+  varnish_ttl_seconds: 300
+  bypass_paths:
+    - "/admin"
+    - "/api"
+  bypass_cookies:
+    - "payload-token"
+docker:
+  required_modules: [docker]
+  mode: compose
+  container_port: 3000
+  secrets:
+    - key: DB_PASSWORD
+      encoding: alnum
+      length: 28
+    - key: PAYLOAD_SECRET
+      encoding: hex
+      length: 32
+      expose_once: true
+      label_de: "Payload Secret (PAYLOAD_SECRET)"
+      label_en: "Payload Secret (PAYLOAD_SECRET)"
+  compose_template: |
+    services:
+      db-{{.Name}}:
+        image: postgres:16.8-alpine
+        restart: unless-stopped
+        environment:
+          POSTGRES_DB: payload
+          POSTGRES_USER: payload
+          POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+      web-{{.Name}}:
+        image: {{.Fields.payload_image}}
+        restart: unless-stopped
+        ports:
+          - "3000"
+        environment:
+          NODE_ENV: production
+          PORT: "3000"
+          HOSTNAME: "0.0.0.0"
+          DATABASE_URI: "postgres://payload:${DB_PASSWORD}@db-{{.Name}}:5432/payload"
+          PAYLOAD_SECRET: "${PAYLOAD_SECRET}"
+          NEXT_PUBLIC_SERVER_URL: "{{.SiteURL}}"
+        volumes:
+          - media_data:/app/public/media
+  upgrade_policy:
+    auto_backup: true
+    healthcheck_path: "/admin"
+    healthcheck_timeout_sec: 90

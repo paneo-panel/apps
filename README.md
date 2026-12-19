@@ -20,7 +20,7 @@ Connecting this repository to your Paneo instance lets you receive updated Docke
 
 ---
 
-## Included Curated Apps (35)
+## Included Curated Apps (38)
 
 | App | ID | Category | Version | Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -33,6 +33,7 @@ Connecting this repository to your Paneo instance lets you receive updated Docke
 | **Ghost** | `ghost` | CMS | `5.114` | Publishing & Newsletters + MySQL 8.4 |
 | **Gitea** | `gitea` | DevTools | `1.23.6` | Rootless Git Server + PostgreSQL 16 |
 | **Gotenberg** | `gotenberg` | DevTools | `9.16.0` | PDF Generation API (Chromium + LibreOffice + Basic Auth) |
+| **imgproxy** | `imgproxy` | DevTools | `4.0.27` | High-Performance WebP/AVIF Image Proxy + HMAC Key/Salt |
 | **Immich** | `immich` | Productivity | `3.4.3` | Photo & Video Backup + ML + pgvector + Valkey |
 | **Invoice Ninja** | `invoice-ninja` | Productivity | `5.11` | Invoicing + MariaDB |
 | **Kimai** | `kimai` | Productivity | `2.76.0` | Time Tracking + MariaDB |
@@ -48,9 +49,11 @@ Connecting this repository to your Paneo instance lets you receive updated Docke
 | **OnlyOffice Document Server** | `onlyoffice` | Productivity | `10.0.0` | Collaborative Office Server + JWT |
 | **Open WebUI** | `open-webui` | DevTools | `0.14.1` | Self-Hosted AI Chat UI (pairs with LiteLLM / Ollama) |
 | **Paperless-ngx** | `paperless-ngx` | Productivity | `2.14.7` | Document OCR + PostgreSQL + Redis |
+| **Payload CMS** | `payload` | CMS | `3.97.0` | Code-First Next.js Headless CMS + PostgreSQL 16 (Custom App Image) |
 | **Pocket ID** | `pocket-id` | Security | `3.2.0` | Passwordless Passkey OIDC SSO Provider |
 | **Prefect 3** | `prefect` | Automation | `3.9.8` | Python Workflow Orchestration + PostgreSQL 16 |
 | **Redmine** | `redmine` | Productivity | `7.0.4` | Project Management & Issue Tracker + PostgreSQL 16 |
+| **S3 Proxy** | `s3-proxy` | DevTools | `5.3.0` | Reverse Proxy for S3-Compatible Buckets (`/proxy/conf` volume) |
 | **Shopware 6** | `shopware6` | E-Commerce | `6.6.10.0` | Recommended ≥ 1 GB RAM |
 | **Stirling-PDF** | `stirling-pdf` | Productivity | `3.6.1` | Privacy-first All-in-One PDF Toolkit |
 | **Umami** | `umami` | Analytics | `3.5.0` | Cookie-free Analytics + PostgreSQL 16 |
